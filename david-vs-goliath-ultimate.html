@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Jeu biblique interactif inspiré de l'histoire légendaire de David et Goliath. Vivez l'épopée qui a changé l'histoire !">
+    <meta name="keywords" content="David, Goliath, Bible, jeu, épique, combat, histoire">
+    <meta name="author" content="Création Divine AI">
+    <meta name="theme-color" content="#d4af37">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="David vs Goliath">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="David vs Goliath - Le Combat Épique">
+    <meta property="og:description" content="Vivez l'épopée biblique légendaire dans ce jeu interactif épique !">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="David vs Goliath - Le Combat Épique">
+    <meta property="twitter:description" content="Vivez l'épopée biblique légendaire dans ce jeu interactif épique !">
+    
+    <title>David vs Goliath - Le Combat Épique</title>
+    
+    <!-- Manifest PWA -->
+    <link rel="manifest" href="manifest-ultimate.json">
+    
+    <!-- Icônes -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3CradialGradient id='bg'%3E%3Cstop offset='0%25' style='stop-color:%231a1612'/%3E%3Cstop offset='100%25' style='stop-color:%232c1810'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect fill='url(%23bg)' width='96' height='96' rx='20'/%3E%3Ctext x='48' y='64' font-size='48' text-anchor='middle' fill='%23d4af37'%3E⚔️%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3CradialGradient id='bg'%3E%3Cstop offset='0%25' style='stop-color:%231a1612'/%3E%3Cstop offset='100%25' style='stop-color:%232c1810'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect fill='url(%23bg)' width='192' height='192' rx='42'/%3E%3Ctext x='96' y='128' font-size='96' text-anchor='middle' fill='%23d4af37'%3E⚔️%3C/text%3E%3C/svg%3E">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,600;0,800;1,400&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --gold: #d4af37;
+            --gold-light: #ffd700;
+            --gold-dark: #aa8830;
+            --bronze: #cd7f32;
+            --dark: #1a1612;
+            --dark-lighter: #2c1810;
+            --sand: #e8d4a8;
+            --sand-dark: #c8b488;
+            --blood: #8b0000;
+            --blood-light: #b30000;
+            --sky: #87ceeb;
+            --sky-dark: #4a9fd8;
+            --divine: #ffd700;
+            --divine-glow: #ffe066;
+            --white: #ffffff;
+        }
+        
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            overflow: hidden;
+            background: var(--dark);
+            color: var(--sand);
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* === LOADING SCREEN === */
+        #loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, var(--dark-lighter) 0%, var(--dark) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .loading-logo {
+            font-size: clamp(3rem, 10vw, 6rem);
+            margin-bottom: 3rem;
+            animation: logoGlow 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px var(--gold));
+        }
+        
+        @keyframes logoGlow {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 30px var(--gold)); }
+            50% { transform: scale(1.05); filter: drop-shadow(0 0 50px var(--divine)); }
+        }
+        
+        .loading-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.5rem, 5vw, 3rem);
+            color: var(--gold);
+            margin-bottom: 2rem;
+            text-align: center;
+            letter-spacing: 0.2em;
+        }
+        
+        .loading-bar-container {
+            width: 80%;
+            max-width: 400px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+        
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--divine), var(--gold));
+            background-size: 200% 100%;
+            border-radius: 10px;
+            animation: loadingProgress 2s ease-out forwards, shimmer 1.5s infinite;
+            box-shadow: 0 0 20px var(--divine);
+        }
+        
+        @keyframes loadingProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .loading-text {
+            margin-top: 1rem;
+            font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+            color: var(--sand);
+            font-style: italic;
+        }
+        
+        /* Install prompt */
+        #install-prompt {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--gold) 0%, var(--bronze) 100%);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            border: 2px solid var(--gold);
+            color: var(--dark);
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 8px 30px rgba(212, 175, 55, 0.6);
+            display: none;
+            animation: slideUp 0.5s ease-out;
+            transition: all 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+        
+        #install-prompt:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 12px 40px rgba(212, 175, 55, 0.8);
+        }
+        
+        /* Particles canvas */
+        #particles-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* === INTRO SCREEN === */
+        #intro-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, var(--dark-lighter) 0%, var(--dark) 100%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            animation: fadeIn 1s ease-in;
+        }
+        
+        .intro-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            background: 
+                radial-gradient(circle at 20% 30%, var(--gold) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, var(--bronze) 0%, transparent 50%);
+            animation: bgPulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.2; }
+        }
+        
+        .title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.5rem, 9vw, 6rem);
+            font-weight: 900;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 
+                0 0 20px rgba(212, 175, 55, 0.5),
+                0 0 40px rgba(212, 175, 55, 0.3),
+                2px 2px 8px rgba(0, 0, 0, 0.8),
+                0 0 80px rgba(255, 215, 0, 0.2);
+            letter-spacing: 0.15em;
+            animation: titleGlow 3s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+        }
+        
+        @keyframes titleGlow {
+            0%, 100% { 
+                text-shadow: 
+                    0 0 20px rgba(212, 175, 55, 0.5),
+                    0 0 40px rgba(212, 175, 55, 0.3),
+                    2px 2px 8px rgba(0, 0, 0, 0.8),
+                    0 0 80px rgba(255, 215, 0, 0.2);
+            }
+            50% { 
+                text-shadow: 
+                    0 0 30px rgba(212, 175, 55, 0.8),
+                    0 0 60px rgba(212, 175, 55, 0.5),
+                    2px 2px 8px rgba(0, 0, 0, 0.8),
+                    0 0 120px rgba(255, 215, 0, 0.4);
+            }
+        }
+        
+        .subtitle {
+            font-family: 'EB Garamond', serif;
+            font-size: clamp(1.2rem, 3.5vw, 2rem);
+            color: var(--sand);
+            margin-bottom: 3rem;
+            text-align: center;
+            font-style: italic;
+            opacity: 0.95;
+            position: relative;
+            z-index: 2;
+            animation: fadeInText 2s ease-in;
+        }
+        
+        @keyframes fadeInText {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 0.95; transform: translateY(0); }
+        }
+        
+        .start-button {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.1rem, 3.5vw, 1.8rem);
+            padding: 1.8rem 5rem;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 50%, var(--bronze) 100%);
+            border: 3px solid var(--gold);
+            color: var(--dark);
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            box-shadow: 
+                0 10px 30px rgba(212, 175, 55, 0.5),
+                inset 0 2px 6px rgba(255, 255, 255, 0.4);
+            animation: buttonPulse 2.5s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+        }
+        
+        .start-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .start-button:hover::before {
+            left: 100%;
+        }
+        
+        .start-button:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 
+                0 15px 40px rgba(212, 175, 55, 0.7),
+                inset 0 2px 6px rgba(255, 255, 255, 0.5);
+        }
+        
+        .start-button:active {
+            transform: scale(0.98);
+        }
+        
+        @keyframes buttonPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        /* Version info */
+        .version-info {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.9rem;
+            color: var(--sand-dark);
+            opacity: 0.6;
+        }
+        
+        /* === DIALOGUE SCREEN === */
+        #dialogue-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--dark-lighter) 0%, var(--dark) 50%, var(--dark-lighter) 100%);
+            display: none;
+            flex-direction: column;
+            z-index: 90;
+            animation: fadeIn 0.8s ease-in;
+        }
+        
+        .dialogue-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.05;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, var(--gold) 2px, var(--gold) 4px);
+        }
+        
+        .dialogue-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            padding: 2rem;
+            overflow-y: auto;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .character-dialogue {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 2px solid;
+            margin: 1rem 0;
+            animation: slideIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .character-dialogue::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.05) 100%);
+            pointer-events: none;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-80px) scale(0.9); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        
+        .character-dialogue.david {
+            border-color: var(--gold);
+            align-self: flex-start;
+            max-width: 75%;
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.4);
+        }
+        
+        .character-dialogue.goliath {
+            border-color: var(--blood);
+            align-self: flex-end;
+            max-width: 75%;
+            box-shadow: 0 10px 40px rgba(139, 0, 0, 0.4);
+            animation: slideInRight 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(80px) scale(0.9); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        
+        .character-name {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.3rem, 4.5vw, 2.2rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: 0.15em;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+        
+        .character-dialogue.david .character-name {
+            color: var(--gold-light);
+        }
+        
+        .character-dialogue.goliath .character-name {
+            color: var(--blood-light);
+        }
+        
+        .dialogue-text {
+            font-size: clamp(1.1rem, 2.8vw, 1.5rem);
+            line-height: 1.7;
+            color: var(--sand);
+            position: relative;
+        }
+        
+        .continue-button {
+            font-family: 'Cinzel', serif;
+            padding: 1.2rem 3.5rem;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--bronze) 100%);
+            border: 2px solid var(--gold);
+            color: var(--dark);
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 10px;
+            font-size: clamp(1rem, 2.8vw, 1.4rem);
+            margin: 2rem auto;
+            display: block;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+            position: relative;
+            z-index: 3;
+        }
+        
+        .continue-button:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.6);
+        }
+        
+        .continue-button:active {
+            transform: scale(0.98);
+        }
+        
+        /* === GAME SCREEN === */
+        #game-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            background: linear-gradient(180deg, 
+                var(--sky) 0%, 
+                var(--sky-dark) 40%,
+                var(--sand) 75%, 
+                var(--sand-dark) 100%
+            );
+            animation: fadeIn 0.8s ease-in;
+        }
+        
+        /* Clouds */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 100px;
+            animation: cloudFloat 30s linear infinite;
+        }
+        
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 100px;
+        }
+        
+        .cloud-1 {
+            width: 100px;
+            height: 30px;
+            top: 15%;
+            left: -100px;
+        }
+        
+        .cloud-1::before {
+            width: 50px;
+            height: 30px;
+            top: -15px;
+            left: 10px;
+        }
+        
+        .cloud-1::after {
+            width: 60px;
+            height: 25px;
+            top: -10px;
+            right: 10px;
+        }
+        
+        .cloud-2 {
+            width: 120px;
+            height: 35px;
+            top: 25%;
+            left: -120px;
+            animation-delay: -15s;
+            animation-duration: 35s;
+        }
+        
+        .cloud-2::before {
+            width: 60px;
+            height: 35px;
+            top: -17px;
+            left: 15px;
+        }
+        
+        .cloud-2::after {
+            width: 70px;
+            height: 30px;
+            top: -12px;
+            right: 15px;
+        }
+        
+        @keyframes cloudFloat {
+            from { left: -200px; }
+            to { left: 110%; }
+        }
+        
+        /* Sky and battlefield */
+        .battlefield {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(180deg, 
+                var(--sand-dark) 0%, 
+                #8b7355 50%,
+                #6b5345 100%
+            );
+            border-top: 5px solid var(--bronze);
+            box-shadow: inset 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        /* HUD */
+        .hud {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+        
+        .timer {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.8rem, 6vw, 3.5rem);
+            color: var(--gold);
+            font-weight: 700;
+            text-shadow: 
+                0 0 10px rgba(212, 175, 55, 0.8),
+                2px 2px 8px rgba(0,0,0,0.9);
+            animation: timerGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes timerGlow {
+            0%, 100% { text-shadow: 0 0 10px rgba(212, 175, 55, 0.8), 2px 2px 8px rgba(0,0,0,0.9); }
+            50% { text-shadow: 0 0 20px rgba(212, 175, 55, 1), 2px 2px 8px rgba(0,0,0,0.9); }
+        }
+        
+        .timer.warning {
+            color: var(--blood-light);
+            animation: timerPulse 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+        
+        .stones-count {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.1rem, 4.5vw, 2.2rem);
+            color: var(--sand);
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.8);
+        }
+        
+        .stone-icon {
+            width: clamp(25px, 6vw, 45px);
+            height: clamp(25px, 6vw, 45px);
+            background: radial-gradient(circle at 35% 35%, #999, #666, #333);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 
+                2px 2px 6px rgba(0,0,0,0.6),
+                inset -2px -2px 4px rgba(0,0,0,0.5),
+                inset 2px 2px 4px rgba(255,255,255,0.3);
+            animation: stoneFloat 2s ease-in-out infinite;
+            animation-delay: calc(var(--index) * 0.1s);
+        }
+        
+        @keyframes stoneFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        /* Characters */
+        #david {
+            position: absolute;
+            bottom: 30%;
+            left: 10%;
+            width: clamp(90px, 18vw, 180px);
+            height: clamp(135px, 27vw, 270px);
+            z-index: 5;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+        }
+        
+        #goliath {
+            position: absolute;
+            bottom: 30%;
+            right: 15%;
+            width: clamp(140px, 28vw, 320px);
+            height: clamp(233px, 46vw, 533px);
+            z-index: 4;
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
+        }
+        
+        .character-sprite {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        /* David sprite - Enhanced */
+        .david-body {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 65%;
+            height: 72%;
+            background: linear-gradient(180deg, #9b7520 0%, #7b5514 50%, #6b4510 100%);
+            border-radius: 12px 12px 25px 25px;
+            box-shadow: inset 0 -5px 15px rgba(0,0,0,0.4);
+        }
+        
+        .david-head {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 52%;
+            height: 32%;
+            background: radial-gradient(circle at 40% 40%, #eaac73 0%, #daa06d 30%, #aa8050 100%);
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        }
+        
+        .david-head::after {
+            content: '';
+            position: absolute;
+            width: 70%;
+            height: 60%;
+            top: -15%;
+            left: 15%;
+            background: linear-gradient(180deg, #4a3020 0%, #3a2010 100%);
+            border-radius: 50% 50% 40% 40%;
+        }
+        
+        .david-sling {
+            position: absolute;
+            top: 38%;
+            right: -25%;
+            width: 90%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--bronze), var(--gold-dark));
+            transform-origin: left center;
+            animation: swingSling 0.8s ease-in-out infinite;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .david-sling::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            background: radial-gradient(circle at 35% 35%, #888, #444);
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+        }
+        
+        @keyframes swingSling {
+            0%, 100% { transform: rotate(-25deg); }
+            50% { transform: rotate(25deg); }
+        }
+        
+        /* Goliath sprite - Enhanced */
+        .goliath-body {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 68%;
+            height: 76%;
+            background: linear-gradient(180deg, #5a5a5a 0%, #3a3a3a 50%, #2a2a2a 100%);
+            border-radius: 18px 18px 35px 35px;
+            border: 4px solid var(--bronze);
+            box-shadow: 
+                inset 0 -8px 20px rgba(0,0,0,0.5),
+                0 8px 20px rgba(0,0,0,0.5);
+        }
+        
+        .goliath-body::before {
+            content: '';
+            position: absolute;
+            width: 30%;
+            height: 30%;
+            top: 20%;
+            left: 35%;
+            background: radial-gradient(circle, rgba(205, 127, 50, 0.3), transparent);
+            border-radius: 50%;
+        }
+        
+        .goliath-head {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48%;
+            height: 26%;
+            background: radial-gradient(circle at 40% 40%, #baা070 0%, #aa8050 30%, #8a6040 100%);
+            border-radius: 50%;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.6);
+        }
+        
+        .goliath-head::before {
+            content: '';
+            position: absolute;
+            width: 25%;
+            height: 20%;
+            top: 45%;
+            left: 25%;
+            background: radial-gradient(circle, #3a2010, #2a1008);
+            border-radius: 50%;
+        }
+        
+        .goliath-head::after {
+            content: '';
+            position: absolute;
+            width: 25%;
+            height: 20%;
+            top: 45%;
+            right: 25%;
+            background: radial-gradient(circle, #3a2010, #2a1008);
+            border-radius: 50%;
+        }
+        
+        .goliath-helmet {
+            position: absolute;
+            top: -12%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 54%;
+            height: 17%;
+            background: linear-gradient(180deg, var(--gold-light) 0%, var(--bronze) 50%, #8b6914 100%);
+            border-radius: 50% 50% 0 0;
+            box-shadow: 
+                0 4px 10px rgba(0,0,0,0.6),
+                inset 0 2px 6px rgba(255,255,255,0.3);
+        }
+        
+        .goliath-helmet::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20%;
+            height: 40%;
+            background: linear-gradient(180deg, var(--gold-light), var(--bronze));
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+        }
+        
+        .target-marker {
+            position: absolute;
+            top: 13%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 35px;
+            border: 4px solid var(--blood-light);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,0,0,0.4) 0%, rgba(255,0,0,0.2) 50%, transparent 70%);
+            animation: targetPulse 1.2s ease-in-out infinite;
+            box-shadow: 
+                0 0 20px rgba(255,0,0,0.6),
+                inset 0 0 10px rgba(255,0,0,0.4);
+        }
+        
+        .target-marker::before,
+        .target-marker::after {
+            content: '';
+            position: absolute;
+            background: var(--blood-light);
+        }
+        
+        .target-marker::before {
+            top: 50%;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            transform: translateY(-50%);
+        }
+        
+        .target-marker::after {
+            left: 50%;
+            top: 10%;
+            bottom: 10%;
+            width: 2px;
+            transform: translateX(-50%);
+        }
+        
+        @keyframes targetPulse {
+            0%, 100% { 
+                transform: translateX(-50%) scale(1); 
+                opacity: 1;
+                box-shadow: 0 0 20px rgba(255,0,0,0.6), inset 0 0 10px rgba(255,0,0,0.4);
+            }
+            50% { 
+                transform: translateX(-50%) scale(1.15); 
+                opacity: 0.8;
+                box-shadow: 0 0 30px rgba(255,0,0,0.9), inset 0 0 15px rgba(255,0,0,0.6);
+            }
+        }
+        
+        /* Projectile */
+        .stone {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle at 35% 35%, #999, #666, #333);
+            border-radius: 50%;
+            box-shadow: 
+                3px 3px 8px rgba(0,0,0,0.7),
+                inset -2px -2px 4px rgba(0,0,0,0.5),
+                inset 2px 2px 4px rgba(255,255,255,0.3);
+            z-index: 15;
+            display: none;
+        }
+        
+        /* Aim indicator */
+        #aim-line {
+            position: absolute;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                rgba(212, 175, 55, 0.8) 0%,
+                rgba(212, 175, 55, 0.4) 100%
+            );
+            transform-origin: left center;
+            display: none;
+            pointer-events: none;
+            z-index: 3;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
+        }
+        
+        /* Impact effect */
+        .impact-effect {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--gold-light), transparent);
+            animation: impactExpand 0.5s ease-out forwards;
+            pointer-events: none;
+            z-index: 20;
+        }
+        
+        @keyframes impactExpand {
+            from {
+                transform: scale(0);
+                opacity: 1;
+            }
+            to {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+        
+        /* Instructions */
+        .instructions {
+            position: absolute;
+            bottom: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            padding: 1.2rem 2.5rem;
+            border-radius: 12px;
+            font-family: 'Cinzel', serif;
+            font-size: clamp(0.9rem, 2.8vw, 1.4rem);
+            color: var(--gold);
+            text-align: center;
+            animation: fadeInOut 4s ease-in-out;
+            z-index: 20;
+            border: 2px solid var(--gold);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.8);
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            20%, 80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+        }
+        
+        /* === VICTORY SCREEN === */
+        #victory-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, var(--dark) 0%, #0a0808 100%);
+            z-index: 100;
+            animation: fadeIn 1.5s ease-in;
+            overflow: hidden;
+        }
+        
+        .victory-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, 
+                rgba(255, 215, 0, 0.1) 0%,
+                transparent 70%
+            );
+            animation: divineGlow 3s ease-in-out infinite;
+        }
+        
+        @keyframes divineGlow {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        
+        .victory-rays {
+            position: absolute;
+            top: -50%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200%;
+            height: 200%;
+            background: 
+                repeating-conic-gradient(
+                    from 0deg,
+                    transparent 0deg 5deg,
+                    rgba(255, 215, 0, 0.1) 5deg 10deg
+                );
+            animation: rotateRays 20s linear infinite;
+        }
+        
+        @keyframes rotateRays {
+            from { transform: translateX(-50%) rotate(0deg); }
+            to { transform: translateX(-50%) rotate(360deg); }
+        }
+        
+        .crown-icon {
+            font-size: clamp(4rem, 12vw, 10rem);
+            margin-bottom: 2rem;
+            animation: crownFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 40px var(--divine));
+            position: relative;
+            z-index: 2;
+        }
+        
+        @keyframes crownFloat {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-25px) rotate(5deg); }
+        }
+        
+        .victory-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.5rem, 9vw, 6rem);
+            color: var(--divine);
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 
+                0 0 40px rgba(255, 215, 0, 1),
+                0 0 80px rgba(255, 215, 0, 0.7),
+                0 0 120px rgba(255, 215, 0, 0.5),
+                3px 3px 10px rgba(0,0,0,0.8);
+            animation: victoryGlow 2s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+            letter-spacing: 0.1em;
+        }
+        
+        @keyframes victoryGlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        
+        .victory-text {
+            font-family: 'EB Garamond', serif;
+            font-size: clamp(1.2rem, 3.5vw, 2rem);
+            color: var(--sand);
+            text-align: center;
+            max-width: 85%;
+            line-height: 2;
+            margin-bottom: 3rem;
+            font-style: italic;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+        
+        .share-button,
+        .replay-button {
+            font-family: 'Cinzel', serif;
+            padding: 1.5rem 4rem;
+            border: 3px solid;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 10px;
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            position: relative;
+            z-index: 2;
+            margin: 0.5rem;
+        }
+        
+        .replay-button {
+            background: linear-gradient(135deg, var(--divine) 0%, var(--gold) 100%);
+            border-color: var(--divine);
+            color: var(--dark);
+            box-shadow: 0 10px 35px rgba(255, 215, 0, 0.6);
+        }
+        
+        .replay-button:hover {
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 15px 45px rgba(255, 215, 0, 0.8);
+        }
+        
+        .share-button {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--bronze) 100%);
+            border-color: var(--gold);
+            color: var(--dark);
+            box-shadow: 0 10px 35px rgba(212, 175, 55, 0.6);
+        }
+        
+        .share-button:hover {
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 15px 45px rgba(212, 175, 55, 0.8);
+        }
+        
+        .replay-button:active,
+        .share-button:active {
+            transform: scale(0.98);
+        }
+        
+        /* === DEFEAT SCREEN === */
+        #defeat-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--dark-lighter) 0%, #1a0a0a 50%, var(--dark-lighter) 100%);
+            z-index: 100;
+            animation: fadeIn 1s ease-in;
+        }
+        
+        .defeat-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.2rem, 8vw, 5rem);
+            color: var(--blood-light);
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 30px rgba(179, 0, 0, 0.8), 3px 3px 10px rgba(0,0,0,0.9);
+        }
+        
+        .defeat-text {
+            font-size: clamp(1.1rem, 3.5vw, 1.8rem);
+            color: var(--sand);
+            text-align: center;
+            margin-bottom: 3rem;
+            line-height: 1.8;
+            max-width: 80%;
+        }
+        
+        .retry-button {
+            font-family: 'Cinzel', serif;
+            padding: 1.5rem 4rem;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--bronze) 100%);
+            border: 3px solid var(--gold);
+            color: var(--dark);
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 10px;
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            box-shadow: 0 10px 35px rgba(212, 175, 55, 0.6);
+        }
+        
+        .retry-button:hover {
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 15px 45px rgba(212, 175, 55, 0.8);
+        }
+        
+        .retry-button:active {
+            transform: scale(0.98);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .character-dialogue {
+                padding: 1.5rem;
+                max-width: 88% !important;
+            }
+            
+            .hud {
+                padding: 0.8rem;
+            }
+            
+            .title {
+                font-size: clamp(2rem, 10vw, 4rem);
+            }
+            
+            .start-button {
+                padding: 1.5rem 3rem;
+            }
+        }
+        
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Particles Canvas -->
+        <canvas id="particles-canvas"></canvas>
+        
+        <!-- LOADING SCREEN -->
+        <div id="loading-screen">
+            <div class="loading-logo">⚔️</div>
+            <h2 class="loading-title">DAVID vs GOLIATH</h2>
+            <div class="loading-bar-container">
+                <div class="loading-bar"></div>
+            </div>
+            <p class="loading-text">Chargement de l'épopée...</p>
+        </div>
+        
+        <!-- Install prompt -->
+        <button id="install-prompt">📱 Installer l'Application</button>
+        
+        <!-- INTRO SCREEN -->
+        <div id="intro-screen">
+            <div class="intro-background"></div>
+            <h1 class="title">DAVID vs GOLIATH</h1>
+            <p class="subtitle">Le Combat Qui Changea l'Histoire</p>
+            <button class="start-button" onclick="startGame()">COMMENCER</button>
+            <div class="version-info">PWA v2.0 - Divine Edition</div>
+        </div>
+        
+        <!-- DIALOGUE SCREEN -->
+        <div id="dialogue-screen">
+            <div class="dialogue-background"></div>
+            <div class="dialogue-container" id="dialogue-container">
+                <!-- Dialogues will be inserted here -->
+            </div>
+            <button class="continue-button" id="continue-btn" onclick="nextDialogue()">CONTINUER</button>
+        </div>
+        
+        <!-- GAME SCREEN -->
+        <div id="game-screen">
+            <!-- Clouds -->
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            
+            <div class="battlefield"></div>
+            
+            <!-- HUD -->
+            <div class="hud">
+                <div class="timer" id="timer">01:00</div>
+                <div class="stones-count">
+                    <span id="stones-text">Pierres: </span>
+                    <span id="stones-icons"></span>
+                </div>
+            </div>
+            
+            <!-- Characters -->
+            <div id="david">
+                <div class="character-sprite">
+                    <div class="david-head"></div>
+                    <div class="david-body"></div>
+                    <div class="david-sling"></div>
+                </div>
+            </div>
+            
+            <div id="goliath">
+                <div class="character-sprite">
+                    <div class="goliath-helmet"></div>
+                    <div class="goliath-head"></div>
+                    <div class="target-marker"></div>
+                    <div class="goliath-body"></div>
+                </div>
+            </div>
+            
+            <div id="aim-line"></div>
+            <div class="stone" id="stone"></div>
+            
+            <div class="instructions">Cliquez/Tapez pour viser et tirer sur le front de Goliath !</div>
+        </div>
+        
+        <!-- VICTORY SCREEN -->
+        <div id="victory-screen">
+            <div class="victory-background"></div>
+            <div class="victory-rays"></div>
+            <div class="crown-icon">👑</div>
+            <h1 class="victory-title">VICTOIRE DIVINE !</h1>
+            <p class="victory-text">
+                David a triomphé du géant Goliath par la grâce divine !<br>
+                Jésus descend des cieux dans toute sa gloire pour le couronner roi.<br>
+                Gloire à David, le berger devenu légende éternelle !
+            </p>
+            <div>
+                <button class="share-button" onclick="shareVictory()">⚔️ PARTAGER</button>
+                <button class="replay-button" onclick="resetGame()">♻️ REJOUER</button>
+            </div>
+        </div>
+        
+        <!-- DEFEAT SCREEN -->
+        <div id="defeat-screen">
+            <h1 class="defeat-title">Temps écoulé...</h1>
+            <p class="defeat-text">
+                Le temps s'est écoulé, mais la foi demeure !<br>
+                Vous recevez 3 pierres supplémentaires.<br>
+                Recommencez et visez avec précision le front de Goliath !
+            </p>
+            <button class="retry-button" onclick="retryGame()">⚔️ RÉESSAYER</button>
+        </div>
+    </div>
+    
+    <script>
+        // ============================================
+        // PWA INSTALLATION & SERVICE WORKER
+        // ============================================
+        let deferredPrompt;
+        const installButton = document.getElementById('install-prompt');
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installButton.style.display = 'block';
+        });
+        
+        installButton.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`Installation: ${outcome}`);
+                deferredPrompt = null;
+                installButton.style.display = 'none';
+                
+                // Vibrate on install
+                if ('vibrate' in navigator) {
+                    navigator.vibrate([100, 50, 100]);
+                }
+            }
+        });
+        
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(registration => {
+                        console.log('✅ Service Worker enregistré:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('❌ Erreur Service Worker:', error);
+                    });
+            });
+        }
+        
+        // ============================================
+        // PARTICLES SYSTEM
+        // ============================================
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            
+            draw() {
+                ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle());
+            }
+        }
+        
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        
+        initParticles();
+        animateParticles();
+        
+        // ============================================
+        // GAME STATE & LOGIC
+        // ============================================
+        let gameState = {
+            phase: 'loading',
+            dialogueIndex: 0,
+            stones: 5,
+            timeLeft: 60,
+            timerInterval: null,
+            hasRetried: false,
+            gameActive: false,
+            score: 0,
+            highScore: localStorage.getItem('davidVsGoliathHighScore') || 0
+        };
+        
+        // Dialogues
+        const dialogues = [
+            {
+                character: 'goliath',
+                name: 'GOLIATH LE GÉANT',
+                text: "Qui ose m'affronter ? Un simple enfant ? Approche, que je donne ta chair en pâture aux oiseaux du ciel et aux bêtes sauvages des champs !"
+            },
+            {
+                character: 'david',
+                name: 'DAVID LE BERGER',
+                text: "Tu viens à moi avec l'épée, la lance et le javelot, mais moi, je viens à toi au nom de l'Éternel des armées, le Dieu des légions d'Israël que tu as osé défier !"
+            },
+            {
+                character: 'goliath',
+                name: 'GOLIATH LE GÉANT',
+                text: "Ha ! Tu n'es qu'un vermisseau pathétique ! Je vais t'écraser comme on écrase un insecte sous sa semelle ! Ton Dieu ne pourra rien pour toi !"
+            },
+            {
+                character: 'david',
+                name: 'DAVID LE BERGER',
+                text: "Aujourd'hui même, l'Éternel te livrera entre mes mains. Toute la terre saura qu'Israël a un Dieu vivant, et cette assemblée reconnaîtra que ce n'est ni par l'épée ni par la lance que l'Éternel sauve. Car la victoire appartient à l'Éternel !"
+            }
+        ];
+        
+        // ============================================
+        // LOADING SEQUENCE
+        // ============================================
+        setTimeout(() => {
+            document.getElementById('loading-screen').style.display = 'none';
+            document.getElementById('intro-screen').style.display = 'flex';
+            gameState.phase = 'intro';
+            
+            // Vibrate on load complete
+            if ('vibrate' in navigator) {
+                navigator.vibrate(50);
+            }
+        }, 2500);
+        
+        // ============================================
+        // GAME FUNCTIONS
+        // ============================================
+        function startGame() {
+            // Vibrate
+            if ('vibrate' in navigator) {
+                navigator.vibrate([100, 50, 100]);
+            }
+            
+            document.getElementById('intro-screen').style.display = 'none';
+            document.getElementById('dialogue-screen').style.display = 'flex';
+            gameState.phase = 'dialogue';
+            showDialogue();
+        }
+        
+        function showDialogue() {
+            const container = document.getElementById('dialogue-container');
+            container.innerHTML = '';
+            
+            for (let i = 0; i <= gameState.dialogueIndex && i < dialogues.length; i++) {
+                const dialogue = dialogues[i];
+                const div = document.createElement('div');
+                div.className = `character-dialogue ${dialogue.character}`;
+                div.innerHTML = `
+                    <div class="character-name">${dialogue.name}</div>
+                    <div class="dialogue-text">${dialogue.text}</div>
+                `;
+                container.appendChild(div);
+                
+                setTimeout(() => {
+                    container.scrollTop = container.scrollHeight;
+                }, 150);
+            }
+            
+            // Vibrate on dialogue
+            if ('vibrate' in navigator && gameState.dialogueIndex > 0) {
+                navigator.vibrate(30);
+            }
+        }
+        
+        function nextDialogue() {
+            gameState.dialogueIndex++;
+            if (gameState.dialogueIndex < dialogues.length) {
+                showDialogue();
+            } else {
+                startGameplay();
+            }
+        }
+        
+        function startGameplay() {
+            // Strong vibrate on game start
+            if ('vibrate' in navigator) {
+                navigator.vibrate([200, 100, 200]);
+            }
+            
+            document.getElementById('dialogue-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            gameState.phase = 'game';
+            gameState.gameActive = true;
+            updateStonesDisplay();
+            startTimer();
+            setupGameControls();
+        }
+        
+        function updateStonesDisplay() {
+            const container = document.getElementById('stones-icons');
+            container.innerHTML = '';
+            for (let i = 0; i < gameState.stones; i++) {
+                const stone = document.createElement('span');
+                stone.className = 'stone-icon';
+                stone.style.setProperty('--index', i);
+                container.appendChild(stone);
+            }
+        }
+        
+        function startTimer() {
+            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                
+                const minutes = Math.floor(gameState.timeLeft / 60);
+                const seconds = gameState.timeLeft % 60;
+                const timerEl = document.getElementById('timer');
+                timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (gameState.timeLeft <= 10) {
+                    timerEl.classList.add('warning');
+                    // Vibrate warning
+                    if ('vibrate' in navigator && gameState.timeLeft % 2 === 0) {
+                        navigator.vibrate(50);
+                    }
+                }
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    gameOver();
+                }
+            }, 1000);
+        }
+        
+        function setupGameControls() {
+            const gameScreen = document.getElementById('game-screen');
+            const stone = document.getElementById('stone');
+            const aimLine = document.getElementById('aim-line');
+            const goliath = document.getElementById('goliath');
+            const goliathRect = goliath.getBoundingClientRect();
+            const targetX = goliathRect.left + goliathRect.width / 2;
+            const targetY = goliathRect.top + goliathRect.height * 0.13;
+            
+            let isShooting = false;
+            
+            function handleShoot(clientX, clientY) {
+                if (!gameState.gameActive || isShooting || gameState.stones <= 0) return;
+                
+                // Vibrate on shoot
+                if ('vibrate' in navigator) {
+                    navigator.vibrate(30);
+                }
+                
+                isShooting = true;
+                gameState.stones--;
+                updateStonesDisplay();
+                
+                const davidEl = document.getElementById('david');
+                const davidRect = davidEl.getBoundingClientRect();
+                const startX = davidRect.right;
+                const startY = davidRect.top + davidRect.height / 2;
+                
+                const angle = Math.atan2(clientY - startY, clientX - startX);
+                const distance = Math.sqrt(Math.pow(clientX - startX, 2) + Math.pow(clientY - startY, 2));
+                
+                aimLine.style.display = 'block';
+                aimLine.style.left = startX + 'px';
+                aimLine.style.top = startY + 'px';
+                aimLine.style.width = distance + 'px';
+                aimLine.style.transform = `rotate(${angle}rad)`;
+                
+                setTimeout(() => {
+                    aimLine.style.display = 'none';
+                }, 250);
+                
+                stone.style.display = 'block';
+                stone.style.left = startX + 'px';
+                stone.style.top = startY + 'px';
+                
+                const duration = 900;
+                const startTime = Date.now();
+                
+                function animateStone() {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    
+                    const currentX = startX + (clientX - startX) * progress;
+                    const arc = Math.sin(progress * Math.PI) * -120;
+                    const currentY = startY + (clientY - startY) * progress + arc;
+                    
+                    stone.style.left = currentX + 'px';
+                    stone.style.top = currentY + 'px';
+                    stone.style.transform = `rotate(${progress * 720}deg)`;
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animateStone);
+                    } else {
+                        stone.style.display = 'none';
+                        checkHit(clientX, clientY);
+                        
+                        // Create impact effect
+                        const impact = document.createElement('div');
+                        impact.className = 'impact-effect';
+                        impact.style.left = clientX + 'px';
+                        impact.style.top = clientY + 'px';
+                        gameScreen.appendChild(impact);
+                        setTimeout(() => impact.remove(), 500);
+                        
+                        isShooting = false;
+                    }
+                }
+                
+                animateStone();
+            }
+            
+            function checkHit(x, y) {
+                const hitRadius = 55;
+                const distance = Math.sqrt(Math.pow(x - targetX, 2) + Math.pow(y - targetY, 2));
+                
+                if (distance < hitRadius) {
+                    victory();
+                } else if (gameState.stones <= 0) {
+                    if (!gameState.hasRetried) {
+                        clearInterval(gameState.timerInterval);
+                        gameState.gameActive = false;
+                        showDefeat();
+                    } else {
+                        clearInterval(gameState.timerInterval);
+                        gameState.gameActive = false;
+                        
+                        // Vibrate on final defeat
+                        if ('vibrate' in navigator) {
+                            navigator.vibrate([100, 50, 100, 50, 100]);
+                        }
+                        
+                        alert("Défaite ! Le temps et les pierres sont écoulés. Réessayez et visez avec précision !");
+                        resetGame();
+                    }
+                }
+            }
+            
+            gameScreen.addEventListener('click', (e) => {
+                handleShoot(e.clientX, e.clientY);
+            });
+            
+            gameScreen.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                handleShoot(touch.clientX, touch.clientY);
+            });
+        }
+        
+        function victory() {
+            gameState.gameActive = false;
+            clearInterval(gameState.timerInterval);
+            
+            // Strong victory vibration
+            if ('vibrate' in navigator) {
+                navigator.vibrate([200, 100, 200, 100, 400]);
+            }
+            
+            // Calculate score
+            gameState.score = gameState.timeLeft * 10 + gameState.stones * 50;
+            if (gameState.score > gameState.highScore) {
+                gameState.highScore = gameState.score;
+                localStorage.setItem('davidVsGoliathHighScore', gameState.highScore);
+            }
+            
+            const goliath = document.getElementById('goliath');
+            goliath.style.transition = 'transform 2s ease-out, opacity 1.5s ease-out';
+            goliath.style.transform = 'rotate(95deg) translateX(120px)';
+            goliath.style.opacity = '0.3';
+            
+            setTimeout(() => {
+                document.getElementById('game-screen').style.display = 'none';
+                document.getElementById('victory-screen').style.display = 'flex';
+            }, 2500);
+        }
+        
+        function gameOver() {
+            if (!gameState.hasRetried) {
+                showDefeat();
+            } else {
+                // Vibrate on timeout
+                if ('vibrate' in navigator) {
+                    navigator.vibrate([100, 50, 100]);
+                }
+                alert("Temps écoulé ! Réessayez.");
+                resetGame();
+            }
+        }
+        
+        function showDefeat() {
+            gameState.gameActive = false;
+            
+            // Defeat vibration
+            if ('vibrate' in navigator) {
+                navigator.vibrate([150, 75, 150]);
+            }
+            
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('defeat-screen').style.display = 'flex';
+        }
+        
+        function retryGame() {
+            // Retry vibration
+            if ('vibrate' in navigator) {
+                navigator.vibrate([100, 50, 100]);
+            }
+            
+            gameState.hasRetried = true;
+            gameState.stones += 3;
+            gameState.timeLeft = 60;
+            document.getElementById('defeat-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('timer').classList.remove('warning');
+            
+            const goliath = document.getElementById('goliath');
+            goliath.style.transition = 'none';
+            goliath.style.transform = 'none';
+            goliath.style.opacity = '1';
+            
+            gameState.gameActive = true;
+            updateStonesDisplay();
+            startTimer();
+        }
+        
+        function resetGame() {
+            gameState = {
+                phase: 'intro',
+                dialogueIndex: 0,
+                stones: 5,
+                timeLeft: 60,
+                timerInterval: null,
+                hasRetried: false,
+                gameActive: false,
+                score: 0,
+                highScore: gameState.highScore
+            };
+            
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            
+            const goliath = document.getElementById('goliath');
+            goliath.style.transition = 'none';
+            goliath.style.transform = 'none';
+            goliath.style.opacity = '1';
+            
+            document.getElementById('timer').classList.remove('warning');
+            document.getElementById('timer').textContent = '01:00';
+            
+            document.getElementById('victory-screen').style.display = 'none';
+            document.getElementById('defeat-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('dialogue-screen').style.display = 'none';
+            
+            document.getElementById('intro-screen').style.display = 'flex';
+        }
+        
+        // ============================================
+        // SHARE FUNCTIONALITY
+        // ============================================
+        async function shareVictory() {
+            const shareData = {
+                title: 'David vs Goliath - Victoire !',
+                text: `J'ai vaincu Goliath dans David vs Goliath ! Score: ${gameState.score} 🏆⚔️ Essayez de me battre !`,
+                url: window.location.href
+            };
+            
+            try {
+                if (navigator.share && navigator.canShare(shareData)) {
+                    await navigator.share(shareData);
+                    
+                    // Vibrate on share
+                    if ('vibrate' in navigator) {
+                        navigator.vibrate(50);
+                    }
+                } else {
+                    // Fallback: Copy to clipboard
+                    const text = `${shareData.text}\n${shareData.url}`;
+                    await navigator.clipboard.writeText(text);
+                    alert('📋 Lien copié ! Partagez votre victoire !');
+                    
+                    if ('vibrate' in navigator) {
+                        navigator.vibrate(50);
+                    }
+                }
+            } catch (err) {
+                console.log('Erreur de partage:', err);
+            }
+        }
+        
+        // ============================================
+        // KEYBOARD SUPPORT
+        // ============================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                if (gameState.phase === 'intro') {
+                    startGame();
+                } else if (gameState.phase === 'dialogue') {
+                    nextDialogue();
+                }
+            }
+            
+            if (e.key === 'Escape' && gameState.phase === 'game') {
+                if (confirm('Voulez-vous vraiment quitter la partie ?')) {
+                    resetGame();
+                }
+            }
+        });
+        
+        // ============================================
+        // PERFORMANCE MONITORING
+        // ============================================
+        if ('performance' in window) {
+            window.addEventListener('load', () => {
+                const perfData = performance.getEntriesByType('navigation')[0];
+                console.log('⚡ Temps de chargement:', Math.round(perfData.loadEventEnd - perfData.fetchStart), 'ms');
+            });
+        }
+    </script>
+</body>
+</html>
